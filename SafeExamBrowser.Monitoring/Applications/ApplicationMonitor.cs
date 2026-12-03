@@ -238,7 +238,7 @@ namespace SafeExamBrowser.Monitoring.Applications
 		{
 			var signature = default(string);
 
-			using (var current = System.Diagnostics.Process.GetCurrentProcess())
+			using (var current = global::System.Diagnostics.Process.GetCurrentProcess())
 			{
 				if (processFactory.TryGetById(current.Id, out var self))
 				{
