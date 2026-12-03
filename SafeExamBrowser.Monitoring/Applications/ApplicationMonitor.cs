@@ -24,6 +24,7 @@ namespace SafeExamBrowser.Monitoring.Applications
 		private readonly IList<BlacklistApplication> blacklist;
 		private readonly ILogger logger;
 		private readonly INativeMethods nativeMethods;
+		private readonly Lazy<string> ownSignature;
 		private readonly IProcessFactory processFactory;
 		private readonly Timer timer;
 		private readonly IList<WhitelistApplication> whitelist;
@@ -42,6 +43,7 @@ namespace SafeExamBrowser.Monitoring.Applications
 			this.blacklist = new List<BlacklistApplication>();
 			this.logger = logger;
 			this.nativeMethods = nativeMethods;
+			this.ownSignature = new Lazy<string>(LoadOwnSignature);
 			this.processes = new List<IProcess>();
 			this.processFactory = processFactory;
 			this.timer = new Timer(interval_ms);
@@ -222,11 +224,34 @@ namespace SafeExamBrowser.Monitoring.Applications
 			isRuntime &= process.OriginalName == "SafeExamBrowser.exe";
 
 #if !DEBUG
-			isClient &= process.Signature == "ecac9df025f5d208f6190fc4d6f9d329576598c7";
-			isRuntime &= process.Signature == "ecac9df025f5d208f6190fc4d6f9d329576598c7";
+			// Upstream expects the code signing certificate of ETH Zürich here. Mustaqbal Browser expects the signature of its own
+			// executable instead: an unsigned build then recognizes its own (unsigned) processes, and a signed build requires its own
+			// certificate. Without this, the client of an unsigned build treats its own windows as prohibited and terminates itself.
+			isClient &= process.Signature == ownSignature.Value;
+			isRuntime &= process.Signature == ownSignature.Value;
 #endif
 
 			return isClient || isRuntime;
+		}
+
+		private string LoadOwnSignature()
+		{
+			var signature = default(string);
+
+			using (var current = System.Diagnostics.Process.GetCurrentProcess())
+			{
+				if (processFactory.TryGetById(current.Id, out var self))
+				{
+					signature = self.Signature;
+					logger.Debug($"Own executable is {(signature == default ? "not signed" : $"signed with certificate '{signature}'")}.");
+				}
+				else
+				{
+					logger.Warn("Failed to determine the signature of the own executable!");
+				}
+			}
+
+			return signature;
 		}
 
 		private void Close(Window window)
