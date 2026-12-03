@@ -1,29 +1,33 @@
-# Safe Exam Browser, Version 3.x
+# Mustaqbal Browser
 
-Refactored version of Safe Exam Browser for Windows with Chromium as integrated browser engine.
+Browser ujian berbasis kunci layar (lockdown) untuk Murid PKBM Mustaqbal Vocational School di laptop Windows 10/11
+(64-bit). Aplikasi ini dibuat dari source code **Safe Exam Browser for Windows** versi 3.10.3 (ETH Zürich), yang
+dirilis dengan lisensi [Mozilla Public License 2.0](LICENSE.txt).
 
-## Requirements
+## Asal kode dan lisensi
 
-> [!NOTE]  
-> Starting with version 3.8.0, Safe Exam Browser for Windows requires a minimum operating system version of **Windows 10 version 1803**.
+- Upstream: [SafeExamBrowser/seb-win-refactoring](https://github.com/SafeExamBrowser/seb-win-refactoring), tag
+  `v3.10.3` (commit `ebe28a2`). Seluruh riwayat commit upstream disimpan di repositori ini.
+- Semua perubahan PKBM Mustaqbal ada di commit setelah `v3.10.3`. Daftar lengkap file yang diubah:
+  `git diff v3.10.3..main --stat`.
+- Lisensi tetap MPL 2.0. Header lisensi di setiap file sumber tidak diubah. Source code untuk setiap build yang
+  dibagikan ke Murid tersedia di repositori ini.
+- Mustaqbal Browser bukan produk resmi ETH Zürich dan tidak didukung oleh tim Safe Exam Browser.
 
-Safe Exam Browser for Windows requires the prerequisites listed below in order to work correctly. These are automatically installed with the setup bundle and need only be manually installed when using the MSI packages.
+## Perubahan terhadap upstream
 
-* .NET Framework 4.8 Runtime: https://dotnet.microsoft.com/download/dotnet-framework/net48
-* Visual C++ 2015-2022 Redistributable: https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist
+- Build dijalankan di GitHub Actions (`.github/workflows/build.yml`): Release x64, unit test upstream, MSI, dan setup
+  bundle. Workflow CodeQL dan pemeliharaan issue milik upstream dihapus.
+- Penandatanganan kode (code signing) dengan sertifikat ETH Zürich dicabut. Signing hanya berjalan bila thumbprint
+  sertifikat diberikan lewat `/p:SigningCertThumbprint=...`.
+- Setup bundle hanya berisi MSI x64 (laptop Murid 64-bit).
 
-## Project Status
+## Build
 
-> [!WARNING]
-> **The builds linked below are for testing purposes only.** They may be unstable and should thus _never_ be used in a production environment! Always use the latest, official release version of SEB.
+Lihat `.github/workflows/build.yml`. Kebutuhan: Visual Studio 2022 (workload .NET desktop, .NET Framework 4.8
+targeting pack), WiX Toolset 3.14.1, dan NuGet.
 
-| Aspect            | Status                                                                                                                | Details                                                         |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| Development Build | ![Development Build Status](https://sebdev.ethz.ch/api/projects/status/kq78qrjtnpk82ti0?svg=true)                     | https://sebdev.ethz.ch/project/appveyor/seb-win-refactoring     |
-| Test Build        | ![Test Build Status](https://ci.appveyor.com/api/projects/status/a56akt9r174570m7?svg=true)                           | https://ci.appveyor.com/project/dbuechel/seb-win-refactoring    |
-| Test Run          | ![AppVeyor Tests](https://img.shields.io/appveyor/tests/dbuechel/seb-win-refactoring?logo=appveyor&logoColor=%23ccc)  | https://ci.appveyor.com/project/dbuechel/seb-win-refactoring    |
-| Code Coverage     | ![Code Coverage](https://codecov.io/gh/SafeExamBrowser/seb-win-refactoring/branch/master/graph/badge.svg)             | https://codecov.io/gh/SafeExamBrowser/seb-win-refactoring       |
-| Issue Status      | ![GitHub Issues](https://img.shields.io/github/issues/safeexambrowser/seb-win-refactoring?logo=github)                | https://github.com/SafeExamBrowser/seb-win-refactoring/issues   |
-| Downloads         | ![GitHub All Releases](https://img.shields.io/github/downloads/safeexambrowser/seb-win-refactoring/total?logo=github) | https://github.com/SafeExamBrowser/seb-win-refactoring/releases |
-| Development       | ![GitHub Last Commit](https://img.shields.io/github/last-commit/safeexambrowser/seb-win-refactoring?logo=github)      | n/a                                                             |
-| Repository Size   | ![GitHub Repo Size](https://img.shields.io/github/repo-size/safeexambrowser/seb-win-refactoring?logo=github)          | n/a                                                             |
+## Catatan keamanan
+
+Installer dan aplikasi belum ditandatangani secara digital. Windows SmartScreen akan menampilkan peringatan, dan
+Smart App Control (bila aktif) akan memblokir aplikasi sepenuhnya.

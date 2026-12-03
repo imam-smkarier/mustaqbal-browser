@@ -1,0 +1,122 @@
+# Builds Mustaqbal Browser (x64), runs the upstream unit tests, and produces the MSI and the setup bundle.
+# The binaries are not code signed; see README.md.
+name: Build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    env:
+      CONFIGURATION: Release
+      PLATFORM: x64
+      UPSTREAM_VERSION: 3.10.3
+      WIX_URL: https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/wix314-binaries.zip
+      WIX_SHA256: 6AC824E1642D6F7277D0ED7EA09411A508F6116BA6FAE0AA5F2C7DAA2FF43D31
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Add MSBuild to PATH
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Set up NuGet
+        uses: NuGet/setup-nuget@v2
+
+      - name: Install WiX Toolset 3.14.1 (binaries, checksum verified)
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'wix314-binaries.zip'
+          Invoke-WebRequest -Uri $env:WIX_URL -OutFile $zip
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash
+          if ($hash -ne $env:WIX_SHA256) { throw "WiX checksum mismatch: $hash" }
+          $wix = Join-Path $env:RUNNER_TEMP 'wix'
+          Expand-Archive -Path $zip -DestinationPath (Join-Path $wix 'bin')
+          # MSBuild reads environment variables as properties, so these also reach the restore and the WiX projects.
+          "WIX=$wix\" >> $env:GITHUB_ENV
+          "WixTargetsPath=$wix\bin\wix.targets" >> $env:GITHUB_ENV
+          "WixTasksPath=$wix\bin\WixTasks.dll" >> $env:GITHUB_ENV
+          "WixToolPath=$wix\bin\" >> $env:GITHUB_ENV
+          "WixExtDir=$wix\bin\" >> $env:GITHUB_ENV
+
+      - name: Set version
+        id: version
+        shell: pwsh
+        run: |
+          $version = "$env:UPSTREAM_VERSION.$env:GITHUB_RUN_NUMBER"
+          $informational = "$env:UPSTREAM_VERSION ($env:PLATFORM)"
+          $utf8Bom = New-Object System.Text.UTF8Encoding $true
+          Get-ChildItem -Recurse -Filter AssemblyInfo.cs | ForEach-Object {
+            $text = [IO.File]::ReadAllText($_.FullName)
+            $text = $text -replace 'AssemblyVersion\("[^"]*"\)', "AssemblyVersion(`"$version`")"
+            $text = $text -replace 'AssemblyFileVersion\("[^"]*"\)', "AssemblyFileVersion(`"$version`")"
+            $text = $text -replace 'AssemblyInformationalVersion\("[^"]*"\)', "AssemblyInformationalVersion(`"$informational`")"
+            [IO.File]::WriteAllText($_.FullName, $text, $utf8Bom)
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Restore NuGet packages
+        run: nuget restore SafeExamBrowser.sln -NonInteractive
+
+      - name: Build solution and MSI
+        run: msbuild SafeExamBrowser.sln /p:Configuration=%CONFIGURATION% /p:Platform=%PLATFORM% /p:langversion=latest /m /v:minimal /nologo
+        shell: cmd
+
+      - name: Build setup bundle
+        run: msbuild SetupBundle\SetupBundle.wixproj /p:Configuration=%CONFIGURATION% /p:Platform=%PLATFORM% /p:BuildProjectReferences=false /v:minimal /nologo
+        shell: cmd
+
+      - name: Run unit tests
+        shell: pwsh
+        run: |
+          $vstest = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -find '**\vstest.console.exe' | Select-Object -First 1
+          $tests = Get-ChildItem -Directory -Filter '*.UnitTests' | ForEach-Object {
+            Join-Path $_.FullName "bin\$env:PLATFORM\$env:CONFIGURATION\$($_.Name).dll"
+          }
+          $tests | ForEach-Object { if (-not (Test-Path $_)) { throw "Test assembly missing: $_" } }
+          & $vstest $tests /Platform:x64 /Logger:trx /ResultsDirectory:TestResults
+          if ($LASTEXITCODE -ne 0) { throw "Unit tests failed (exit code $LASTEXITCODE)" }
+
+      - name: Collect artifacts
+        if: always()
+        shell: pwsh
+        run: |
+          $version = '${{ steps.version.outputs.version }}'
+          $out = New-Item -ItemType Directory -Force -Path dist
+          $msi = "Setup\bin\$env:PLATFORM\$env:CONFIGURATION\Setup.msi"
+          $bundle = "SetupBundle\bin\$env:PLATFORM\$env:CONFIGURATION\SetupBundle.exe"
+          if (Test-Path $msi) { Copy-Item $msi (Join-Path $out "MustaqbalBrowser_${version}_x64.msi") }
+          if (Test-Path $bundle) { Copy-Item $bundle (Join-Path $out "MustaqbalBrowser_${version}_Setup.exe") }
+          Get-ChildItem $out -File | Get-FileHash -Algorithm SHA256 | ForEach-Object { "$($_.Hash)  $(Split-Path $_.Path -Leaf)" } | Set-Content (Join-Path $out 'SHA256SUMS.txt')
+          Get-ChildItem $out | Format-Table Name, Length -AutoSize | Out-String | Write-Host
+
+      - name: Upload installers
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mustaqbal-browser-${{ steps.version.outputs.version }}
+          path: dist/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ steps.version.outputs.version }}
+          path: TestResults/
+          if-no-files-found: ignore
+          retention-days: 30

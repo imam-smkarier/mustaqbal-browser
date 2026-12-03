@@ -79,25 +79,26 @@
 	<Target Name="AfterBuild">
 	</Target>
 	-->
+  <!-- See Setup.wixproj: signing only runs when a certificate thumbprint is passed (/p:SigningCertThumbprint=...). -->
   <PropertyGroup>
-    <SignOutput>true</SignOutput>
+    <SignOutput Condition=" '$(SigningCertThumbprint)' != '' ">true</SignOutput>
+    <SignToolCommand>signtool sign /sha1 $(SigningCertThumbprint) /tr http://timestamp.digicert.com /td sha256 /fd sha256</SignToolCommand>
   </PropertyGroup>
   <Target Name="SignBundleEngine">
-    <Exec Command="signtool sign /sha1 ecac9df025f5d208f6190fc4d6f9d329576598c7 /sm /tr http://timestamp.digicert.com /td sha256 /fd sha256 &quot;@(SignBundleEngine)&quot;" />
+    <Exec Command="$(SignToolCommand) &quot;@(SignBundleEngine)&quot;" />
   </Target>
   <Target Name="SignBundle">
-    <Exec Command="signtool sign /sha1 ecac9df025f5d208f6190fc4d6f9d329576598c7 /sm /tr http://timestamp.digicert.com /td sha256 /fd sha256 &quot;@(SignBundle)&quot;" />
+    <Exec Command="$(SignToolCommand) &quot;@(SignBundle)&quot;" />
   </Target>
+  <!-- The bundle only chains the .NET Framework web installer; the WebView2 bootstrapper upstream downloads is not part of it. -->
   <PropertyGroup>
     <PreBuildEvent>IF NOT EXIST "C:\Temp" (
     mkdir "C:\Temp"
 )
 
-curl "https://go.microsoft.com/fwlink/%3fLinkId=2085155" -L -o "C:\Temp\ndp48-web.exe"
-curl "https://go.microsoft.com/fwlink/%3fLinkId=2124703" -L -o "C:\Temp\MicrosoftEdgeWebview2Setup.exe"</PreBuildEvent>
+curl "https://go.microsoft.com/fwlink/%3fLinkId=2085155" -L -o "C:\Temp\ndp48-web.exe"</PreBuildEvent>
   </PropertyGroup>
   <PropertyGroup>
-    <PostBuildEvent>del "C:\Temp\ndp48-web.exe"
-del "C:\Temp\MicrosoftEdgeWebview2Setup.exe"</PostBuildEvent>
+    <PostBuildEvent>del "C:\Temp\ndp48-web.exe"</PostBuildEvent>
   </PropertyGroup>
 </Project>
