@@ -5,10 +5,10 @@ using System.Runtime.InteropServices;
 // set of attributes. Change these attribute values to modify the information
 // associated with an assembly.
 [assembly: AssemblyTitle("SafeExamBrowser.SystemComponents")]
-[assembly: AssemblyDescription("Safe Exam Browser")]
-[assembly: AssemblyCompany("ETH Zürich")]
-[assembly: AssemblyProduct("SafeExamBrowser.SystemComponents")]
-[assembly: AssemblyCopyright("Copyright © 2025 ETH Zürich, IT Services")]
+[assembly: AssemblyDescription("Mustaqbal Browser")]
+[assembly: AssemblyCompany("PKBM Mustaqbal Vocational School")]
+[assembly: AssemblyProduct("Mustaqbal Browser")]
+[assembly: AssemblyCopyright("Copyright © 2025 ETH Zürich, IT Services. Modifikasi © 2026 PKBM Mustaqbal Vocational School.")]
 
 // Setting ComVisible to false makes the types in this assembly not visible
 // to COM components.  If you need to access a type in this assembly from

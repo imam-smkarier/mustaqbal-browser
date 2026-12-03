@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
-    <Product Name="Safe Exam Browser ($(var.Platform))" Manufacturer="ETH Zürich" Language="1033" Codepage="1252"
-             Id="*" Version="!(bind.fileVersion.MainExecutable)" UpgradeCode="97A8B13E-48FB-4BE1-A7C2-DD1863F95CCB">
-        <Package InstallerVersion="200" Compressed="yes" InstallScope="perMachine" />
+    <!-- New UpgradeCode, so that this package never upgrades or removes an official Safe Exam Browser installation. -->
+    <Product Name="Mustaqbal Browser" Manufacturer="PKBM Mustaqbal Vocational School" Language="1033" Codepage="1252"
+             Id="*" Version="!(bind.fileVersion.MainExecutable)" UpgradeCode="562C6345-0DC6-406C-874E-9FA41D850614">
+        <Package InstallerVersion="200" Compressed="yes" InstallScope="perMachine" Description="Mustaqbal Browser" />
         <MediaTemplate EmbedCab="yes" />
         <UIRef Id="WixUI_Minimal" />
         <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." AllowSameVersionUpgrades="yes" />
@@ -10,11 +11,12 @@
         <Icon Id="ConfigurationToolIcon" SourceFile="Resources\ConfigurationTool.ico" />
         <Icon Id="ResetUtilityIcon" SourceFile="Resources\ResetUtility.ico" />
         <Property Id="ARPPRODUCTICON" Value="ApplicationIcon" />
-        <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT" Value="PLEASE NOTE: In order to run SEB, you first need to install all the required dependencies as specified under https://github.com/SafeExamBrowser/seb-win-refactoring#readme." />
+        <Property Id="ARPURLINFOABOUT" Value="https://github.com/imam-smkarier/mustaqbal-browser" />
+        <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT" Value="Catatan: Mustaqbal Browser membutuhkan .NET Framework 4.8 (bawaan Windows 10 versi 1903 ke atas dan Windows 11) dan Microsoft Visual C++ 2015-2022 Redistributable (x64). Bila salah satunya belum terpasang, gunakan setup bundle (MustaqbalBrowser_..._Setup.exe) yang memasangnya otomatis." />
         <WixVariable Id="WixUILicenseRtf" Value="Resources\License.rtf" />
         <WixVariable Id="WixUIBannerBmp" Value="Resources\Banner.bmp" />
         <WixVariable Id="WixUIDialogBmp" Value="Resources\Dialog.bmp" />
-        <Feature Id="ProductFeature" Title="Safe Exam Browser" Level="1">
+        <Feature Id="ProductFeature" Title="Mustaqbal Browser" Level="1">
             <ComponentGroupRef Id="ApplicationComponents" />
             <ComponentGroupRef Id="ConfigurationComponents" />
             <ComponentGroupRef Id="ResetComponents" />

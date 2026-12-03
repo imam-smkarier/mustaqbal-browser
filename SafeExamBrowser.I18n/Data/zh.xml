@@ -1,7 +1,7 @@
-<?xml version="1.0" encoding="utf-8" ?>
+﻿<?xml version="1.0" encoding="utf-8" ?>
 <Text>
     <Entry key="AboutWindow_LicenseInfo">
-        此应用程序受Mozilla Public License, 版本 2.0 的条款约束。防作弊考试专用浏览器使用以下框架和第三方知识库：
+        Based on Safe Exam Browser (ETH Zürich), licensed under MPL 2.0. This application is subject to the terms of the Mozilla Public License, version 2.0; the source code is available at https://github.com/imam-smkarier/mustaqbal-browser. It uses the following frameworks and third-party libraries:
     </Entry>
     <Entry key="AboutWindow_Title">
         版本 &amp; 许可证信息
@@ -205,7 +205,7 @@
         终止安全考试浏览器。警告：将没有可能保存数据或执行任何进一步的行动，关闭将立即启动!
     </Entry>
     <Entry key="LockScreen_RuntimeIntegrityMessage">
-        Safe Exam Browser 的运行完整性已受损！请输入正确的解锁密码以解锁 SEB。
+        Mustaqbal Browser 的运行完整性已受损！请输入正确的解锁密码以解锁 SEB。
     </Entry>
     <Entry key="LockScreen_SessionIntegrityMessage">
         当前激活的配置或启动URL的最后一个会话没有被正确终止! 请输入正确的密码以解锁SEB。

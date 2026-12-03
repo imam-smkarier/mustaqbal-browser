@@ -611,7 +611,7 @@ namespace SebWindowsConfig
 			SEBSettings.settingsDefault.Add(SEBSettings.KeyOriginatorVersion, "SEB_Win_2.1.1");
 
 			// Default settings for group "General"
-			SEBSettings.settingsDefault.Add(SEBSettings.KeyStartURL, "https://safeexambrowser.org/start");
+			SEBSettings.settingsDefault.Add(SEBSettings.KeyStartURL, "https://learn.smkmustaqbal.sch.id/");
 			SEBSettings.settingsDefault.Add(SEBSettings.KeyStartResource, "");
 			SEBSettings.settingsDefault.Add(SEBSettings.KeySebServerURL, "");
 			SEBSettings.settingsDefault.Add(SEBSettings.KeyHashedAdminPassword, "");
@@ -742,7 +742,8 @@ namespace SebWindowsConfig
 			SEBSettings.settingsDefault.Add(SEBSettings.KeyExamSessionClearCookiesOnStart, true);
 			SEBSettings.settingsDefault.Add(SEBSettings.KeyBrowserExamKey, "");
 			SEBSettings.settingsDefault.Add(SEBSettings.KeyBrowserURLSalt, true);
-			SEBSettings.settingsDefault.Add(SEBSettings.KeySendBrowserExamKey, false);
+			// Sends the Config Key and Browser Exam Key headers, which Mustaqbal Learn uses to recognize this browser.
+			SEBSettings.settingsDefault.Add(SEBSettings.KeySendBrowserExamKey, true);
 			SEBSettings.settingsDefault.Add(SEBSettings.KeyQuitURL, "");
 			SEBSettings.settingsDefault.Add(SEBSettings.KeyQuitURLConfirm, true);
 			SEBSettings.settingsDefault.Add(SEBSettings.KeyRestartExamURL, "");
@@ -901,7 +902,17 @@ namespace SebWindowsConfig
 			// Default settings for group "Network - Filter"
 			SEBSettings.settingsDefault.Add(SEBSettings.KeyEnableURLFilter, false);
 			SEBSettings.settingsDefault.Add(SEBSettings.KeyEnableURLContentFilter, false);
-			SEBSettings.settingsDefault.Add(SEBSettings.KeyURLFilterRules, new ListObj());
+			// Same default as the browser itself: only Mustaqbal Learn may be opened.
+			SEBSettings.settingsDefault.Add(SEBSettings.KeyURLFilterRules, new ListObj
+			{
+				new DictObj
+				{
+					{ SEBSettings.KeyURLFilterRuleActive, true },
+					{ SEBSettings.KeyURLFilterRuleRegex, false },
+					{ SEBSettings.KeyURLFilterRuleExpression, "learn.smkmustaqbal.sch.id" },
+					{ SEBSettings.KeyURLFilterRuleAction, 1 }
+				}
+			});
 
 			//// Create a default action
 			//SEBSettings.urlFilterActionDataDefault.Clear();
@@ -939,7 +950,7 @@ namespace SebWindowsConfig
 			//SEBSettings.urlFilterRuleDataStorage.Add(SEBSettings.KeyRuleActions, SEBSettings.urlFilterActionListStorage);
 
 			// Default settings for group "Network - Filter"
-			SEBSettings.settingsDefault.Add(SEBSettings.KeyURLFilterEnable, false);
+			SEBSettings.settingsDefault.Add(SEBSettings.KeyURLFilterEnable, true);
 			SEBSettings.settingsDefault.Add(SEBSettings.KeyURLFilterEnableContentFilter, false);
 			//SEBSettings.settingsDefault.Add(SEBSettings.KeyURLFilterRules, new ListObj());
 

@@ -18,6 +18,7 @@ using SafeExamBrowser.Configuration.Contracts.Cryptography;
 using SafeExamBrowser.Configuration.Contracts.DataFormats;
 using SafeExamBrowser.Configuration.Contracts.DataResources;
 using SafeExamBrowser.Logging.Contracts;
+using SafeExamBrowser.Settings.Browser.Filter;
 
 namespace SafeExamBrowser.Configuration.UnitTests
 {
@@ -195,6 +196,50 @@ namespace SafeExamBrowser.Configuration.UnitTests
 			xmlParser.Verify(x => x.TryParse(It.IsAny<Stream>(), It.IsAny<PasswordParameters>()), Times.Never);
 
 			Assert.AreEqual(LoadStatus.Success, result);
+		}
+
+		[TestMethod]
+		public void LoadDefaultSettings_MustOnlyAllowMustaqbalLearn()
+		{
+			var settings = sut.LoadDefaultSettings();
+
+			Assert.AreEqual("https://learn.smkmustaqbal.sch.id/", settings.Browser.StartUrl);
+			Assert.IsTrue(settings.Browser.Filter.ProcessMainRequests);
+			Assert.AreEqual(1, settings.Browser.Filter.Rules.Count);
+			Assert.AreEqual("learn.smkmustaqbal.sch.id", settings.Browser.Filter.Rules[0].Expression);
+			Assert.AreEqual(FilterResult.Allow, settings.Browser.Filter.Rules[0].Result);
+			Assert.AreEqual(FilterRuleType.Simplified, settings.Browser.Filter.Rules[0].Type);
+		}
+
+		[TestMethod]
+		public void TryLoad_MustReplaceDefaultFilterRulesWithRulesOfConfiguration()
+		{
+			var stream = new MemoryStream() as Stream;
+			var rule = new Dictionary<string, object>
+			{
+				{ Keys.Browser.Filter.RuleAction, 1 },
+				{ Keys.Browser.Filter.RuleExpression, "learn.smkmustaqbal.sch.id/ujian/*" },
+				{ Keys.Browser.Filter.RuleExpressionIsRegex, false },
+				{ Keys.Browser.Filter.RuleIsActive, true }
+			};
+			var rawData = new Dictionary<string, object>
+			{
+				{ Keys.Browser.Filter.EnableMainRequestFilter, true },
+				{ Keys.Browser.Filter.FilterRules, new List<object> { rule } }
+			};
+			var parseResult = new ParseResult { RawData = rawData, Status = LoadStatus.Success };
+
+			RegisterModules();
+
+			networkLoader.Setup(n => n.TryLoad(It.IsAny<Uri>(), out stream)).Returns(LoadStatus.Success);
+			binaryParser.Setup(b => b.CanParse(It.IsAny<Stream>())).Returns(true);
+			binaryParser.Setup(b => b.TryParse(It.IsAny<Stream>(), It.IsAny<PasswordParameters>())).Returns(parseResult);
+
+			var result = sut.TryLoadSettings(new Uri("http://www.blubb.org"), out var settings);
+
+			Assert.AreEqual(LoadStatus.Success, result);
+			Assert.AreEqual(1, settings.Browser.Filter.Rules.Count);
+			Assert.AreEqual("learn.smkmustaqbal.sch.id/ujian/*", settings.Browser.Filter.Rules[0].Expression);
 		}
 
 		[TestMethod]

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi" xmlns:bal="http://schemas.microsoft.com/wix/BalExtension">
-    <Bundle Name="Safe Exam Browser"
+    <Bundle Name="Mustaqbal Browser"
             IconSourceFile="$(var.Setup.ProjectDir)Resources\Application.ico"
             Manufacturer="!(bind.packageManufacturer.SetupX64)"
-            UpgradeCode="26C1045A-99CC-4479-987B-376390379441"
+            UpgradeCode="55A0FE46-1CE7-4659-BC7C-31E4532F67CA"
             Version="!(bind.packageVersion.SetupX64)">
         <BootstrapperApplicationRef Id="WixStandardBootstrapperApplication.RtfLargeLicense">
             <bal:WixStandardBootstrapperApplication LicenseFile="$(var.Setup.ProjectDir)Resources\License.rtf"

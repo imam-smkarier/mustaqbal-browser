@@ -607,6 +607,9 @@ namespace SafeExamBrowser.Configuration.ConfigurationData.DataMapping
 
 			if (value is IList<object> ruleDataList)
 			{
+				// The rules of a configuration file replace the built-in default rule, so that an exam configuration is never widened by it.
+				settings.Browser.Filter.Rules.Clear();
+
 				foreach (var item in ruleDataList)
 				{
 					if (item is IDictionary<string, object> ruleData)

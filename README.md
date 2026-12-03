@@ -16,8 +16,25 @@ dirilis dengan lisensi [Mozilla Public License 2.0](LICENSE.txt).
 
 ## Perubahan terhadap upstream
 
-- Build dijalankan di GitHub Actions (`.github/workflows/build.yml`): Release x64, unit test upstream, MSI, dan setup
-  bundle. Workflow CodeQL dan pemeliharaan issue milik upstream dihapus.
+- Nama produk, judul jendela, teks antarmuka (termasuk bahasa Indonesia), ikon, splash screen, metadata assembly, dan
+  installer memakai nama Mustaqbal Browser dengan penerbit PKBM Mustaqbal Vocational School. Jendela About dan lisensi
+  installer mencantumkan "Berdasarkan Safe Exam Browser (ETH Zürich), lisensi MPL 2.0". Aset dibuat oleh
+  `Branding/make-assets.ps1`.
+- Installer memakai UpgradeCode baru dan folder `C:\Program Files\MustaqbalBrowser`, jadi tidak menimpa atau
+  menghapus instalasi Safe Exam Browser resmi. Nama internal tetap seperti upstream: namespace, nama file
+  `SafeExamBrowser.exe`, layanan Windows `SafeExamBrowser`, folder `%ProgramData%\SafeExamBrowser`, skema `seb://` dan
+  `sebs://`, serta ekstensi `.seb`. Karena itu Mustaqbal Browser jangan dipasang berdampingan dengan Safe Exam
+  Browser resmi di laptop yang sama.
+- Pengaturan bawaan (dipakai bila tidak ada file konfigurasi): halaman awal `https://learn.smkmustaqbal.sch.id/` dan
+  filter URL yang hanya mengizinkan host `learn.smkmustaqbal.sch.id`. Aturan filter dari file `.seb` menggantikan
+  aturan bawaan ini. Configuration Tool memakai default yang sama dan mengaktifkan pengiriman header Config Key
+  (`X-SafeExamBrowser-ConfigKeyHash`). Kunci lain (kiosk mode, blokir tangkapan layar, clipboard terisolasi, tombol
+  Windows) tetap mengikuti default upstream.
+- Mekanisme Config Key dan Browser Exam Key tidak diubah. Modul integritas tertutup milik ETH (`seb_x64.dll`) tidak
+  ada di source code, jadi nilai Browser Exam Key berubah di setiap build. Server sebaiknya memeriksa Config Key.
+- Build dijalankan di GitHub Actions (`.github/workflows/build.yml`): Release x64, MSI, setup bundle, dan unit test
+  upstream (dibangun dalam Debug seperti pipeline tes upstream). Workflow CodeQL dan pemeliharaan issue milik upstream
+  dihapus.
 - Penandatanganan kode (code signing) dengan sertifikat ETH Zürich dicabut. Signing hanya berjalan bila thumbprint
   sertifikat diberikan lewat `/p:SigningCertThumbprint=...`.
 - Setup bundle hanya berisi MSI x64 (laptop Murid 64-bit).

@@ -2,10 +2,10 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 
 [assembly: AssemblyTitle("SafeExamBrowser.Configuration.UnitTests")]
-[assembly: AssemblyDescription("Safe Exam Browser")]
-[assembly: AssemblyCompany("ETH Zürich")]
-[assembly: AssemblyProduct("SafeExamBrowser.Configuration.UnitTests")]
-[assembly: AssemblyCopyright("Copyright © 2025 ETH Zürich, IT Services")]
+[assembly: AssemblyDescription("Mustaqbal Browser")]
+[assembly: AssemblyCompany("PKBM Mustaqbal Vocational School")]
+[assembly: AssemblyProduct("Mustaqbal Browser")]
+[assembly: AssemblyCopyright("Copyright © 2025 ETH Zürich, IT Services. Modifikasi © 2026 PKBM Mustaqbal Vocational School.")]
 
 [assembly: ComVisible(false)]
 

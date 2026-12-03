@@ -15,6 +15,7 @@ using SafeExamBrowser.Configuration.Contracts;
 using SafeExamBrowser.Settings;
 using SafeExamBrowser.Settings.Applications;
 using SafeExamBrowser.Settings.Browser;
+using SafeExamBrowser.Settings.Browser.Filter;
 using SafeExamBrowser.Settings.Browser.Proxy;
 using SafeExamBrowser.Settings.Logging;
 using SafeExamBrowser.Settings.Proctoring;
@@ -187,6 +188,10 @@ namespace SafeExamBrowser.Configuration.ConfigurationData
 			settings.Browser.DeleteCookiesOnShutdown = true;
 			settings.Browser.DeleteCookiesOnStartup = true;
 			settings.Browser.EnableBrowser = true;
+			// Without a configuration file, only Mustaqbal Learn may be opened: navigations to any other host are blocked.
+			settings.Browser.Filter.ProcessContentRequests = false;
+			settings.Browser.Filter.ProcessMainRequests = true;
+			settings.Browser.Filter.Rules.Add(new FilterRuleSettings { Expression = "learn.smkmustaqbal.sch.id", Result = FilterResult.Allow, Type = FilterRuleType.Simplified });
 			settings.Browser.MainWindow.AllowAddressBar = false;
 			settings.Browser.MainWindow.AllowBackwardNavigation = false;
 			settings.Browser.MainWindow.AllowDeveloperConsole = false;
@@ -205,7 +210,7 @@ namespace SafeExamBrowser.Configuration.ConfigurationData
 			settings.Browser.SendBrowserExamKey = false;
 			settings.Browser.SendConfigurationKey = false;
 			settings.Browser.ShowFileSystemElementPath = true;
-			settings.Browser.StartUrl = "https://www.safeexambrowser.org/start";
+			settings.Browser.StartUrl = "https://learn.smkmustaqbal.sch.id/";
 			settings.Browser.UseCustomUserAgent = false;
 			settings.Browser.UseIsolatedClipboard = true;
 			settings.Browser.UseQueryParameter = false;
