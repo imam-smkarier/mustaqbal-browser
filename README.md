@@ -35,6 +35,11 @@ dirilis dengan lisensi [Mozilla Public License 2.0](LICENSE.txt).
 - Build dijalankan di GitHub Actions (`.github/workflows/build.yml`): Release x64, MSI, setup bundle, dan unit test
   upstream (dibangun dalam Debug seperti pipeline tes upstream). Workflow CodeQL dan pemeliharaan issue milik upstream
   dihapus.
+- Unit test: versi referensi dan binding redirect proyek tes disamakan dengan paket NuGet yang dipakai upstream
+  v3.10.3. Dua tes upstream, `DownloadHandlerTests.MustCorrectlyHandleFileDownload` dan
+  `MustUpdateDownloadProgress`, dikecualikan di CI karena menunggu callback unduhan tanpa akhir di runner GitHub
+  (penyebab belum diketahui; kode DownloadHandler tidak diubah). Setiap tes dibatasi 1 menit
+  (`.github/unit-tests.runsettings`).
 - Penandatanganan kode (code signing) dengan sertifikat ETH Zürich dicabut. Signing hanya berjalan bila thumbprint
   sertifikat diberikan lewat `/p:SigningCertThumbprint=...`.
 - Setup bundle hanya berisi MSI x64 (laptop Murid 64-bit).
