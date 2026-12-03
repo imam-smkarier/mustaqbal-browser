@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Used by the CI build. A test that blocks (for example while waiting for a callback that never comes on the build
+     agent) fails after one minute instead of stalling the whole job. -->
+<RunSettings>
+  <RunConfiguration>
+    <TestSessionTimeout>1800000</TestSessionTimeout>
+  </RunConfiguration>
+  <MSTest>
+    <TestTimeout>60000</TestTimeout>
+  </MSTest>
+</RunSettings>

@@ -96,13 +96,14 @@ jobs:
 
       - name: Run unit tests
         shell: pwsh
+        timeout-minutes: 40
         run: |
           $vstest = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -find '**\vstest.console.exe' | Select-Object -First 1
           $tests = Get-ChildItem -Directory -Filter '*.UnitTests' | ForEach-Object {
             Join-Path $_.FullName "bin\$env:PLATFORM\Debug\$($_.Name).dll"
           }
           $tests | ForEach-Object { if (-not (Test-Path $_)) { throw "Test assembly missing: $_" } }
-          & $vstest $tests /Platform:x64 /Logger:trx /ResultsDirectory:TestResults
+          & $vstest $tests /Platform:x64 /Settings:.github\unit-tests.runsettings /Logger:trx /ResultsDirectory:TestResults
           if ($LASTEXITCODE -ne 0) { throw "Unit tests failed (exit code $LASTEXITCODE)" }
 
       - name: Collect artifacts
