@@ -83,11 +83,12 @@ jobs:
 
       # The solution builds the test projects only in Debug (as the upstream test pipeline does), so they are built
       # here separately. Debug output goes to bin\x64\Debug and does not touch the Release binaries in the installer.
+      # SolutionDir is set because some post-build steps use it, and it is only defined when building the solution.
       - name: Build unit tests (Debug)
         shell: pwsh
         run: |
           Get-ChildItem -Directory -Filter '*.UnitTests' | ForEach-Object {
-            msbuild (Join-Path $_.FullName "$($_.Name).csproj") /p:Configuration=Debug /p:Platform=$env:PLATFORM /p:langversion=latest /v:minimal /nologo
+            msbuild (Join-Path $_.FullName "$($_.Name).csproj") /p:Configuration=Debug /p:Platform=$env:PLATFORM /p:SolutionDir=${env:GITHUB_WORKSPACE}\/p:langversion=latest /v:minimal /nologo
             if ($LASTEXITCODE -ne 0) { throw "Build of $($_.Name) failed (exit code $LASTEXITCODE)" }
           }
 
